@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>청소당번 뽑기</title>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0c29;
+            --card: #1a1640;
+            --accent1: #ff6b6b;
+            --accent2: #ffd93d;
+            --accent3: #6bcb77;
+            --accent4: #4d96ff;
+            --accent5: #ff6bce;
+            --text: #f0eeff;
+            --sub: #a09dc0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            font-family: 'Nanum Gothic', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 30px 16px;
+            position: relative;
+        }
+
+        /* 배경 별 */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(1px 1px at 10% 20%, rgba(255, 255, 255, 0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 30% 60%, rgba(255, 255, 255, 0.4) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 50% 10%, rgba(255, 255, 255, 0.6) 0%, transparent 100%),
+                radial-gradient(1px 1px at 70% 40%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+                radial-gradient(2px 2px at 85% 75%, rgba(255, 255, 255, 0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 20% 85%, rgba(255, 255, 255, 0.4) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 60% 90%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 90% 15%, rgba(255, 255, 255, 0.5) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 32px;
+        }
+
+        /* 헤더 */
+        .header {
+            text-align: center;
+        }
+
+        .header .badge {
+            display: inline-block;
+            background: rgba(255, 107, 107, 0.15);
+            border: 1px solid rgba(255, 107, 107, 0.4);
+            color: var(--accent1);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .header h1 {
+            font-family: 'Jua', sans-serif;
+            font-size: clamp(2rem, 6vw, 3.2rem);
+            color: var(--text);
+            line-height: 1.1;
+            letter-spacing: -1px;
+        }
+
+        .header h1 span {
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #ff6bce);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            margin-top: 10px;
+            color: var(--sub);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        /* 슬롯 영역 */
+        .slots-wrap {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .slot {
+            width: 110px;
+            height: 130px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            background: var(--card);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .slot::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 22px;
+            padding: 2px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 0;
+        }
+
+        .slot[data-idx="0"] {
+            border-color: rgba(255, 107, 107, 0.3);
+        }
+
+        .slot[data-idx="1"] {
+            border-color: rgba(255, 217, 61, 0.3);
+        }
+
+        .slot[data-idx="2"] {
+            border-color: rgba(107, 203, 119, 0.3);
+        }
+
+        .slot[data-idx="3"] {
+            border-color: rgba(77, 150, 255, 0.3);
+        }
+
+        .slot[data-idx="4"] {
+            border-color: rgba(255, 107, 206, 0.3);
+        }
+
+        .slot.revealed[data-idx="0"] {
+            border-color: var(--accent1);
+            box-shadow: 0 0 28px rgba(255, 107, 107, 0.5);
+        }
+
+        .slot.revealed[data-idx="1"] {
+            border-color: var(--accent2);
+            box-shadow: 0 0 28px rgba(255, 217, 61, 0.5);
+        }
+
+        .slot.revealed[data-idx="2"] {
+            border-color: var(--accent3);
+            box-shadow: 0 0 28px rgba(107, 203, 119, 0.5);
+        }
+
+        .slot.revealed[data-idx="3"] {
+            border-color: var(--accent4);
+            box-shadow: 0 0 28px rgba(77, 150, 255, 0.5);
+        }
+
+        .slot.revealed[data-idx="4"] {
+            border-color: var(--accent5);
+            box-shadow: 0 0 28px rgba(255, 107, 206, 0.5);
+        }
+
+        .slot-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            opacity: 0.5;
+            position: relative;
+            z-index: 1;
+        }
+
+        .slot[data-idx="0"] .slot-label {
+            color: var(--accent1);
+        }
+
+        .slot[data-idx="1"] .slot-label {
+            color: var(--accent2);
+        }
+
+        .slot[data-idx="2"] .slot-label {
+            color: var(--accent3);
+        }
+
+        .slot[data-idx="3"] .slot-label {
+            color: var(--accent4);
+        }
+
+        .slot[data-idx="4"] .slot-label {
+            color: var(--accent5);
+        }
+
+        .slot-number {
+            font-family: 'Jua', sans-serif;
+            font-size: 3rem;
+            color: var(--text);
+            position: relative;
+            z-index: 1;
+            transition: transform 0.15s ease;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .slot-unit {
+            font-size: 13px;
+            color: var(--sub);
+            margin-top: 2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 롤링 애니메이션 */
+        @keyframes rollUp {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+            40% {
+                transform: translateY(-8px);
+                opacity: 0;
+            }
+
+            60% {
+                transform: translateY(8px);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .slot.rolling .slot-number {
+            animation: rollUp 0.12s linear infinite;
+        }
+
+        /* 팝 효과 */
+        @keyframes pop {
+            0% {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+
+            60% {
+                transform: scale(1.15);
+            }
+
+            80% {
+                transform: scale(0.95);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .slot.revealed .slot-number {
+            animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* 버튼 */
+        .btn-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .btn-pick {
+            font-family: 'Jua', sans-serif;
+            font-size: 1.3rem;
+            color: #fff;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff6bce 100%);
+            border: none;
+            border-radius: 50px;
+            padding: 16px 60px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 30px rgba(255, 107, 107, 0.45);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-pick::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .btn-pick:hover:not(:disabled)::after {
+            opacity: 1;
+        }
+
+        .btn-pick:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(255, 107, 107, 0.55);
+        }
+
+        .btn-pick:active:not(:disabled) {
+            transform: translateY(0px);
+        }
+
+        .btn-pick:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            font-family: 'Nanum Gothic', sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--sub);
+            background: transparent;
+            border: 1px solid rgba(160, 157, 192, 0.3);
+            border-radius: 50px;
+            padding: 9px 28px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+            display: none;
+        }
+
+        .btn-reset:hover {
+            color: var(--text);
+            border-color: rgba(160, 157, 192, 0.7);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-reset.show {
+            display: block;
+        }
+
+        /* 결과 카드 */
+        .result-card {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 22px 28px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .result-card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-title {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: var(--sub);
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .result-numbers {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .result-num {
+            font-family: 'Jua', sans-serif;
+            font-size: 1.1rem;
+            padding: 8px 18px;
+            border-radius: 12px;
+            animation: fadeInUp 0.4s ease both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-num:nth-child(1) {
+            background: rgba(255, 107, 107, 0.15);
+            color: var(--accent1);
+        }
+
+        .result-num:nth-child(2) {
+            background: rgba(255, 217, 61, 0.15);
+            color: var(--accent2);
+        }
+
+        .result-num:nth-child(3) {
+            background: rgba(107, 203, 119, 0.15);
+            color: var(--accent3);
+        }
+
+        .result-num:nth-child(4) {
+            background: rgba(77, 150, 255, 0.15);
+            color: var(--accent4);
+        }
+
+        .result-num:nth-child(5) {
+            background: rgba(255, 107, 206, 0.15);
+            color: var(--accent5);
+        }
+
+        /* 색종이 */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -20px;
+            border-radius: 2px;
+            animation: confettiFall linear forwards;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg) translateX(0);
+                opacity: 1;
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg) translateX(var(--drift));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- 헤더 -->
+        <div class="header">
+            <div class="badge">CLASSROOM DUTY</div>
+            <h1><span>청소 당번</span> 뽑기</h1>
+            <p>1번 ~ 22번 중 5명을 무작위로 선정합니다</p>
+        </div>
+
+        <!-- 슬롯 -->
+        <div class="slots-wrap" id="slotsWrap">
+            <div class="slot" data-idx="0">
+                <div class="slot-label">1번</div>
+                <div class="slot-number" id="slot0">?</div>
+                <div class="slot-unit">번</div>
+            </div>
+            <div class="slot" data-idx="1">
+                <div class="slot-label">2번</div>
+                <div class="slot-number" id="slot1">?</div>
+                <div class="slot-unit">번</div>
+            </div>
+            <div class="slot" data-idx="2">
+                <div class="slot-label">3번</div>
+                <div class="slot-number" id="slot2">?</div>
+                <div class="slot-unit">번</div>
+            </div>
+            <div class="slot" data-idx="3">
+                <div class="slot-label">4번</div>
+                <div class="slot-number" id="slot3">?</div>
+                <div class="slot-unit">번</div>
+            </div>
+            <div class="slot" data-idx="4">
+                <div class="slot-label">5번</div>
+                <div class="slot-number" id="slot4">?</div>
+                <div class="slot-unit">번</div>
+            </div>
+        </div>
+
+        <!-- 버튼 -->
+        <div class="btn-wrap">
+            <button class="btn-pick" id="btnPick" onclick="startPick()">뽑기 시작!</button>
+            <button class="btn-reset" id="btnReset" onclick="resetAll()">다시 뽑기</button>
+        </div>
+
+        <!-- 결과 -->
+        <div class="result-card" id="resultCard">
+            <div class="result-title">오늘의 청소 당번 (오름차순)</div>
+            <div class="result-numbers" id="resultNumbers"></div>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL = 22;
+        const COUNT = 5;
+        const COLORS = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6bce'];
+
+        let rolling = false;
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function pickNumbers() {
+            const pool = Array.from({ length: TOTAL }, (_, i) => i + 1);
+            shuffle(pool);
+            return pool.slice(0, COUNT);
+        }
+
+        function sleep(ms) {
+            return new Promise(r => setTimeout(r, ms));
+        }
+
+        async function startPick() {
+            if (rolling) return;
+            rolling = true;
+
+            const btn = document.getElementById('btnPick');
+            btn.disabled = true;
+
+            const picked = pickNumbers();
+            const slots = document.querySelectorAll('.slot');
+            const slotNums = document.querySelectorAll('.slot-number');
+
+            // 슬롯 단위 텍스트 숨기기
+            document.querySelectorAll('.slot-unit').forEach(el => el.style.opacity = '0');
+
+            // 롤링 시작
+            slots.forEach(s => {
+                s.classList.remove('revealed');
+                s.classList.add('rolling');
+            });
+
+            const rollInterval = setInterval(() => {
+                slotNums.forEach(el => {
+                    el.textContent = Math.floor(Math.random() * TOTAL) + 1;
+                });
+            }, 80);
+
+            await sleep(1800);
+            clearInterval(rollInterval);
+
+            // 순차 공개
+            for (let i = 0; i < COUNT; i++) {
+                slots[i].classList.remove('rolling');
+                document.querySelectorAll('.slot-unit')[i].style.opacity = '1';
+                slotNums[i].textContent = picked[i];
+                slots[i].classList.add('revealed');
+                await sleep(400);
+            }
+
+            // 결과 정렬 표시
+            await sleep(300);
+            showResult(picked);
+
+            rolling = false;
+            document.getElementById('btnReset').classList.add('show');
+        }
+
+        function showResult(picked) {
+            const sorted = [...picked].sort((a, b) => a - b);
+            const container = document.getElementById('resultNumbers');
+            const card = document.getElementById('resultCard');
+
+            container.innerHTML = '';
+            sorted.forEach((n, i) => {
+                const span = document.createElement('span');
+                span.className = 'result-num';
+                span.textContent = n + '번';
+                span.style.animationDelay = (i * 0.1) + 's';
+                container.appendChild(span);
+            });
+
+            card.classList.add('show');
+            launchConfetti();
+        }
+
+        function launchConfetti() {
+            const colors = COLORS.concat(['#ffffff', '#c084fc', '#f9a8d4']);
+            for (let i = 0; i < 90; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'confetti-piece';
+                    const x = Math.random() * 100;
+                    const drift = (Math.random() - 0.5) * 200;
+                    const dur = 1.5 + Math.random() * 2;
+                    const size = 6 + Math.random() * 10;
+                    el.style.left = x + 'vw';
+                    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    el.style.width = size + 'px';
+                    el.style.height = size + 'px';
+                    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                    el.style.setProperty('--drift', drift + 'px');
+                    el.style.animationDuration = dur + 's';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), dur * 1000 + 200);
+                }, i * 25);
+            }
+        }
+
+        function resetAll() {
+            const slots = document.querySelectorAll('.slot');
+            const slotNums = document.querySelectorAll('.slot-number');
+            const units = document.querySelectorAll('.slot-unit');
+
+            slots.forEach(s => {
+                s.classList.remove('rolling', 'revealed');
+            });
+            slotNums.forEach(el => el.textContent = '?');
+            units.forEach(el => el.style.opacity = '1');
+
+            const card = document.getElementById('resultCard');
+            card.classList.remove('show');
+            document.getElementById('resultNumbers').innerHTML = '';
+
+            const btn = document.getElementById('btnPick');
+            btn.disabled = false;
+            document.getElementById('btnReset').classList.remove('show');
+            rolling = false;
+        }
+    </script>
+</body>
+
+</html>
